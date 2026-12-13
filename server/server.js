@@ -7,7 +7,7 @@ const { errorHandler } = require('./middleware/errorMiddleware');
 
 const port = process.env.PORT || 5000;
 
-connectDB().catch((err) => console.error('DB connection error:', err));
+connectDB();
 
 const app = express();
 
@@ -39,11 +39,6 @@ if (process.env.NODE_ENV === 'production') {
 // override default error handler
 app.use(errorHandler);
 
-// Only start a listening server when run directly (local dev or a traditional host)
-if (require.main === module) {
-  app.listen(port, () => {
-    console.log(`Server is running on port ${port}`);
-  });
-}
-
-module.exports = app;
+app.listen(port, () => {
+  console.log(`Server is running on port ${port}`);
+});
