@@ -5,11 +5,6 @@
 // controllers, models, middleware and db config as server/server.js. The
 // original server/server.js is left untouched and still runs the app as a normal
 // long-lived server for local development or any traditional host.
-//
-// It deliberately lives OUTSIDE an /api directory: a file inside /api would
-// trigger Vercel's zero-config function detection and conflict with the explicit
-// routing in vercel.json, which serves index.html for /api/* instead of this
-// function (HTTP 405 on POST).
 const express = require('express');
 require('dotenv').config();
 require('colors');
@@ -19,6 +14,16 @@ const { errorHandler } = require('./middleware/errorMiddleware');
 connectDB();
 
 const app = express();
+
+// Defensive path normalization: whichever way the platform forwards the request
+// to this function, make sure the path carries its /api prefix so the routes
+// below match. (A request that already starts with /api/ is left untouched.)
+app.use((req, res, next) => {
+  if (req.url !== '/' && !req.url.startsWith('/api/') && !req.url.startsWith('/api?')) {
+    req.url = '/api' + (req.url.startsWith('/') ? req.url : '/' + req.url);
+  }
+  next();
+});
 
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
